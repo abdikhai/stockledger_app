@@ -1,0 +1,12 @@
+{% extends "base.html" %} {% block body %}
+<div class="min-h-screen flex">
+  <!-- Right form panel -->
+  <div class="flex-1 flex items-center justify-center p-8 bg-gray-50">
+    <div
+      class="w-full max-w-md border border-gray-100 rounded-2xl shadow p-6 bg-white"
+    >
+      {% block auth_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

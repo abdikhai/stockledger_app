@@ -1,0 +1,164 @@
+{% extends "layout_dashboard.html" %} {% block title %}Dashboard —
+Stockledger_app{% endblock %} {% block page_title %}Dashboard{% endblock %} {%
+block page_subtitle %}Ringkasan aktivitas pemrosesan data stok Anda{% endblock
+%} {% block content %}
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+  {% set cards = [ ('fa-cloud-arrow-up', 'Total Upload', stats.total_uploads,
+  'bg-blue-50', 'text-blue-600', 'border-blue-100'), ('fa-circle-check',
+  'Berhasil Proses', stats.success,
+  'bg-green-50','text-green-600','border-green-100'), ('fa-circle-xmark', 'Gagal
+  Proses', stats.failed, 'bg-red-50', 'text-red-600', 'border-red-100'), ] %} {%
+  for icon, label, val, bg, fg, border in cards %}
+  <div
+    class="bg-white rounded-2xl border {{ border }} p-6 flex items-center gap-5"
+  >
+    <div
+      class="w-12 h-12 {{ bg }} rounded-xl flex items-center justify-center shrink-0"
+    >
+      <i class="fas {{ icon }} {{ fg }} text-xl"></i>
+    </div>
+    <div>
+      <p class="text-2xl font-bold text-gray-900">{{ val }}</p>
+      <p class="text-sm text-gray-500">{{ label }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Quick action -->
+{% if not logs %}
+<div
+  class="card flex flex-col items-center justify-center py-16 text-center mb-8"
+>
+  <div
+    class="w-20 h-20 bg-navy-100 rounded-full flex items-center justify-center mb-5"
+  >
+    <i class="fas fa-cloud-arrow-up text-navy-700 text-3xl"></i>
+  </div>
+  <h3 class="text-lg font-bold text-gray-800 mb-2">Mulai Upload Data Stok</h3>
+  <p class="text-gray-400 text-sm max-w-sm mb-6">
+    Upload file Excel (.xlsx) atau CSV berisi data mutasi barang untuk diproses
+    menjadi laporan Buku Besar otomatis.
+  </p>
+  <a
+    href="{{ url_for('dashboard.upload') }}"
+    class="btn-primary flex items-center gap-2"
+  >
+    <i class="fas fa-plus"></i> Upload Sekarang
+  </a>
+</div>
+{% else %}
+
+<!-- Recent uploads table -->
+<div class="card">
+  <div class="flex items-center justify-between mb-5">
+    <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
+      <i class="fas fa-clock-rotate-left text-navy-700"></i> Upload Terbaru
+    </h2>
+    <a
+      href="{{ url_for('dashboard.history') }}"
+      class="text-sm text-navy-700 font-medium hover:underline"
+    >
+      Lihat Semua →
+    </a>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-gray-100">
+          {% for h in ['Nama File','Waktu Upload','Baris','SKU','Status','Aksi']
+          %}
+          <th
+            class="text-left pb-3 pr-4 font-semibold text-gray-500 text-xs uppercase tracking-wide"
+          >
+            {{ h }}
+          </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        {% for log in logs %}
+        <tr class="hover:bg-gray-50 transition">
+          <td class="py-3 pr-4 font-medium text-gray-800 max-w-xs truncate">
+            <i class="fas fa-file-excel text-green-600 mr-2"></i>
+            {{ log.original_filename }}
+          </td>
+          <td class="py-3 pr-4 text-gray-500 whitespace-nowrap">
+            {{ log.upload_at.strftime('%d %b %Y, %H:%M') }}
+          </td>
+          <td class="py-3 pr-4 text-gray-700">
+            {{ '{:,}'.format(log.total_rows) if log.total_rows else '—' }}
+          </td>
+          <td class="py-3 pr-4 text-gray-700">
+            {{ log.unique_skus if log.unique_skus else '—' }}
+          </td>
+          <td class="py-3 pr-4">
+            {% if log.status == 'success' %}
+            <span
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700"
+            >
+              <i class="fas fa-check text-xs"></i> Berhasil
+            </span>
+            {% elif log.status == 'failed' %}
+            <span
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700"
+            >
+              <i class="fas fa-xmark text-xs"></i> Gagal
+            </span>
+            {% else %}
+            <span
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700"
+            >
+              <i class="fas fa-spinner fa-spin text-xs"></i> Proses
+            </span>
+            {% endif %}
+          </td>
+          <td class="py-3">
+            <div class="flex items-center gap-2">
+              <a
+                href="{{ url_for('dashboard.result', log_id=log.id) }}"
+                class="text-navy-700 hover:text-navy-900 text-xs font-medium"
+              >
+                <i class="fas fa-eye"></i> Detail
+              </a>
+              {% if log.status == 'success' %}
+              <a
+                href="{{ url_for('dashboard.download', log_id=log.id) }}"
+                class="text-green-600 hover:text-green-800 text-xs font-medium"
+              >
+                <i class="fas fa-download"></i> Unduh
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Pipeline info cards -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mt-8">
+  {% for step, icon, desc in [ ('1. Upload', 'fa-upload', 'Upload file .xlsx
+  atau .csv berisi data mutasi stok multi-gudang'), ('2. ETL Pipeline',
+  'fa-gears', 'Data dicleaning, ditransformasi, diaggregasi per SKU & bulan'),
+  ('3. Download', 'fa-file-arrow-down', 'Unduh laporan Buku Besar Excel
+  13-sheet'), ] %}
+  <div class="bg-white rounded-2xl border border-gray-100 p-5">
+    <div
+      class="w-10 h-10 bg-navy-100 rounded-lg flex items-center justify-center mb-3"
+    >
+      <i class="fas {{ icon }} text-navy-700"></i>
+    </div>
+    <p class="font-bold text-gray-800 text-sm mb-1">{{ step }}</p>
+    <p class="text-gray-400 text-xs leading-relaxed">{{ desc }}</p>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

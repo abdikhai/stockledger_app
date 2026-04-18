@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Stockledger_app{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              navy: {
+                900: "#1E3A5F",
+                800: "#2E4E7E",
+                700: "#2E6DA4",
+                100: "#D6E4F0",
+              },
+              gold: { 500: "#F0A500", 400: "#F5C03A" },
+            },
+          },
+        },
+      };
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/main.css') }}"
+    />
+
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="bg-gray-50 h-full">
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %}
+    <div
+      id="flash-container"
+      class="fixed top-5 right-5 z-50 space-y-2 max-w-sm"
+    >
+      {% for cat, msg in messages %}
+      <div
+        class="flash-msg flex items-start gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-medium {% if cat == 'success' %}bg-green-600 text-white {% elif cat == 'danger' %}bg-red-600 text-white {% elif cat == 'warning' %}bg-yellow-500 text-white {% else %}bg-blue-600 text-white{% endif %}"
+      >
+        <i
+          class="fas {% if cat == 'success' %}fa-check-circle{% elif cat == 'danger' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %} mt-0.5"
+        ></i>
+        <span>{{ msg }}</span>
+        <button
+          onclick="this.parentElement.remove()"
+          class="ml-auto opacity-70 hover:opacity-100"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+    <script>
+      setTimeout(() => {
+        document.querySelectorAll(".flash-msg").forEach((el) => {
+          el.style.transition = "opacity 0.5s";
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 500);
+        });
+      }, 4000);
+    </script>
+    {% endif %} {% endwith %} {% block body %}{% endblock %} {% block extra_js
+    %}{% endblock %}
+  </body>
+</html>

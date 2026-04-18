@@ -1,0 +1,127 @@
+{% extends "layout_auth.html" %} {% block title %}Register — Stockledger_app{%
+endblock %} {% block auth_content %}
+<h2 class="text-2xl font-bold text-gray-900 mb-1">Buat Akun Baru</h2>
+<p class="text-gray-500 text-sm mb-8">
+  Daftarkan diri untuk menggunakan Sistem Buku Besar
+</p>
+
+<form method="POST" class="space-y-4">
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1.5"
+      >Username</label
+    >
+    <div class="relative">
+      <i
+        class="fas fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"
+      ></i>
+      <input
+        type="text"
+        name="username"
+        required
+        autofocus
+        class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-700 bg-white transition"
+        placeholder="Pilih username unik"
+      />
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
+    <div class="relative">
+      <i
+        class="fas fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"
+      ></i>
+      <input
+        type="email"
+        name="email"
+        required
+        class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-700 bg-white transition"
+        placeholder="email@perusahaan.com"
+      />
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1.5"
+      >Password</label
+    >
+    <div class="relative">
+      <i
+        class="fas fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"
+      ></i>
+      <input
+        type="password"
+        name="password"
+        id="pass1"
+        required
+        minlength="6"
+        class="w-full pl-10 pr-10 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-700 bg-white transition"
+        placeholder="Min. 6 karakter"
+      />
+      <button
+        type="button"
+        onclick="togglePass('pass1', 'eye1')"
+        class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+      >
+        <i class="fas fa-eye text-sm" id="eye1"></i>
+      </button>
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1.5"
+      >Konfirmasi Password</label
+    >
+    <div class="relative">
+      <i
+        class="fas fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"
+      ></i>
+      <input
+        type="password"
+        name="confirm_password"
+        id="pass2"
+        required
+        class="w-full pl-10 pr-10 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-700 bg-white transition"
+        placeholder="Ulangi password"
+      />
+      <button
+        type="button"
+        onclick="togglePass('pass2', 'eye2')"
+        class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+      >
+        <i class="fas fa-eye text-sm" id="eye2"></i>
+      </button>
+    </div>
+  </div>
+
+  <button
+    type="submit"
+    class="w-full bg-navy-900 text-white py-3 rounded-xl font-semibold text-sm hover:bg-navy-800 transition-colors flex items-center justify-center gap-2 mt-2"
+  >
+    <i class="fas fa-user-plus"></i> Daftar Sekarang
+  </button>
+</form>
+
+<p class="text-center text-sm text-gray-500 mt-6">
+  Sudah punya akun?
+  <a
+    href="{{ url_for('auth.login') }}"
+    class="text-navy-700 font-semibold hover:underline"
+    >Login di sini</a
+  >
+</p>
+
+<script>
+  function togglePass(id, iconId) {
+    const inp = document.getElementById(id);
+    const ico = document.getElementById(iconId);
+    if (inp.type === "password") {
+      inp.type = "text";
+      ico.classList.replace("fa-eye", "fa-eye-slash");
+    } else {
+      inp.type = "password";
+      ico.classList.replace("fa-eye-slash", "fa-eye");
+    }
+  }
+</script>
+{% endblock %}

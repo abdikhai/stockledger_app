@@ -121,7 +121,7 @@ def load_and_validate(filepath):
 # 2. CLEAN & NORMALIZE DATA
 def clean_data(df):
     df = df.copy()
-    df["tanggal"] = pd.to_datetime(df["tanggal"], errors="coerce")
+    df["tanggal"] = pd.to_datetime(df["tanggal"], errors="coerce", format="mixed")
     df.dropna(subset=["tanggal"], inplace=True)
 
     for col in ("quantity", "harga_dasar", "persen_diskon", "persen_ppn", "harga_satuan_net"):
